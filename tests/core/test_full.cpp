@@ -390,6 +390,13 @@ int main()
     };
     FakeFiles launcher_files;
     launcher_files.texts["state/manifests/sl-26-3.json"] = R"({"id":"sl-26-3","java_executable":"java","class_path":["game.jar"],"jvm_args":["-Xmx2G"],"main_class":"net.minecraft.client.main.Main","game_args":["--version","26.3","--username","${auth_player_name}","--uuid","${auth_uuid}","--accessToken","${auth_access_token}"],"native_directory":"natives","required_directories":["versions/sl-26-3"],"downloads":[{"url":"https://example.invalid/game.jar","destination":"versions/sl-26-3/game.jar","expected_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]})";
+    raggedy::core::JsonValue unsafe_manifest;
+    raggedy::app::TargetManifest target_manifest;
+    std::string manifest_error;
+    assert(raggedy::core::parse_json(R"({"id":"sl-26-3","java_executable":"java","class_path":["game.jar"],"main_class":"Main","required_directories":["../escape"],"downloads":[]})", unsafe_manifest));
+    assert(!raggedy::app::manifest_from_json(unsafe_manifest, target_manifest, manifest_error));
+    assert(raggedy::core::parse_json(R"({"id":"sl-26-3","java_executable":"java","class_path":["game.jar"],"main_class":"Main","downloads":[{"url":"https://example.invalid/a","destination":"../escape","expected_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]})", unsafe_manifest));
+    assert(!raggedy::app::manifest_from_json(unsafe_manifest, target_manifest, manifest_error));
     FakeCrypto launcher_crypto;
     launcher_crypto.hash = "0000000000000000000000000000000000000000000000000000000000000000";
     FakeRunner launcher_runner;

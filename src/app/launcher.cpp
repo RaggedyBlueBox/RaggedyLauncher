@@ -1,6 +1,7 @@
 #include "raggedy/app/launcher.hpp"
 
 #include "raggedy/core/profile.hpp"
+#include "raggedy/core/paths.hpp"
 
 #include <map>
 #include <string>
@@ -75,6 +76,15 @@ namespace raggedy::app
         out.plan_input.native_directory = string_field(value, "native_directory");
         out.required_directories = string_array(value.get("required_directories"));
 
+        for (const std::string& directory : out.required_directories)
+        {
+            if (!core::valid_relative_path(directory))
+            {
+                error = "Target manifest contains an invalid directory.";
+                return false;
+            }
+        }
+
         if (!core::valid_identifier(out.id) || out.plan_input.java_executable.empty()
             || out.plan_input.class_path.empty() || out.plan_input.main_class.empty())
         {
@@ -101,7 +111,7 @@ namespace raggedy::app
             request.url = string_field(item, "url");
             request.destination = string_field(item, "destination");
             request.expected_sha256 = string_field(item, "expected_sha256");
-            if (request.url.rfind("https://", 0) != 0 || request.destination.empty()
+            if (request.url.rfind("https://", 0) != 0 || !core::valid_relative_path(request.destination)
                 || !valid_sha256(request.expected_sha256))
             {
                 error = "Target manifest contains an invalid download.";
