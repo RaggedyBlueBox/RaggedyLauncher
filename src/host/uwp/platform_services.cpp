@@ -7,6 +7,7 @@
 #include <winrt/Windows.Security.Cryptography.Core.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Web.Http.Headers.h>
+#include <winrt/Windows.Web.Http.Filters.h>
 #include <winrt/Windows.Web.Http.h>
 
 #include <algorithm>
@@ -281,14 +282,23 @@ namespace winrt::RaggedyLauncher::implementation
 
         try
         {
+            const Uri bridge_uri{to_hstring(bridge_url_)};
+            if (bridge_uri.SchemeName() != L"http" || bridge_uri.Host() != L"127.0.0.1"
+                || !bridge_uri.UserName().empty() || !bridge_uri.Password().empty())
+            {
+                output = "The process bridge must use the local IPv4 loopback address.";
+                return 1;
+            }
             HttpRequestMessage message;
             message.Method(HttpMethod::Post());
-            message.RequestUri(Uri{to_hstring(bridge_url_)});
+            message.RequestUri(bridge_uri);
             HttpBufferContent content(buffer_from(bytes_from(raggedy::core::write_json(payload))));
             content.Headers().TryAppendWithoutValidation(L"Content-Type", L"application/json");
             message.Content(content);
 
-            const HttpResponseMessage result = HttpClient{}.SendRequestAsync(message).get();
+            Windows::Web::Http::Filters::HttpBaseProtocolFilter filter;
+            filter.AllowAutoRedirect(false);
+            const HttpResponseMessage result = HttpClient{filter}.SendRequestAsync(message).get();
             const int status = static_cast<int>(result.StatusCode());
             if (status < 200 || status > 299)
             {

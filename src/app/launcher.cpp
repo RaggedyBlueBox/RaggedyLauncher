@@ -334,6 +334,17 @@ namespace raggedy::app
             }
         }
 
+        // Resolve account values only after the ownership check and immediately
+        // before launch. Never persist these values in target manifests.
+        for (std::string& argument : manifest.plan_input.game_args)
+        {
+            if (argument == "${auth_player_name}") argument = flow_.tokens.display_name;
+            else if (argument == "${auth_uuid}") argument = flow_.tokens.account_id;
+            else if (argument == "${auth_access_token}") argument = flow_.tokens.minecraft_access_token;
+            else if (argument == "${auth_xuid}") argument = flow_.tokens.xuid;
+            else if (argument == "${user_type}") argument = "msa";
+        }
+
         core::LaunchPlan plan;
         if (!runtime::build_launch_plan(manifest.plan_input, plan, error))
         {

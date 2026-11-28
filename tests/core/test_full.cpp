@@ -389,7 +389,7 @@ int main()
         {200, bytes_from("payload"), {}}
     };
     FakeFiles launcher_files;
-    launcher_files.texts["state/manifests/sl-26-3.json"] = R"({"id":"sl-26-3","java_executable":"java","class_path":["game.jar"],"jvm_args":["-Xmx2G"],"main_class":"net.minecraft.client.main.Main","game_args":["--version","26.3"],"native_directory":"natives","required_directories":["versions/sl-26-3"],"downloads":[{"url":"https://example.invalid/game.jar","destination":"versions/sl-26-3/game.jar","expected_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]})";
+    launcher_files.texts["state/manifests/sl-26-3.json"] = R"({"id":"sl-26-3","java_executable":"java","class_path":["game.jar"],"jvm_args":["-Xmx2G"],"main_class":"net.minecraft.client.main.Main","game_args":["--version","26.3","--username","${auth_player_name}","--uuid","${auth_uuid}","--accessToken","${auth_access_token}"],"native_directory":"natives","required_directories":["versions/sl-26-3"],"downloads":[{"url":"https://example.invalid/game.jar","destination":"versions/sl-26-3/game.jar","expected_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]})";
     FakeCrypto launcher_crypto;
     launcher_crypto.hash = "0000000000000000000000000000000000000000000000000000000000000000";
     FakeRunner launcher_runner;
@@ -403,6 +403,9 @@ int main()
     assert(launcher.poll_sign_in(auth_error) == raggedy::auth::PollResult::success);
     assert(launcher.play(raggedy::storage::default_profile_store(), catalog, "sl-26-3", auth_error));
     assert(launcher_runner.arguments.front() == "java");
+    assert(std::find(launcher_runner.arguments.begin(), launcher_runner.arguments.end(), "TestPlayer") != launcher_runner.arguments.end());
+    assert(std::find(launcher_runner.arguments.begin(), launcher_runner.arguments.end(), "profile-id") != launcher_runner.arguments.end());
+    assert(std::find(launcher_runner.arguments.begin(), launcher_runner.arguments.end(), "mc-access") != launcher_runner.arguments.end());
     assert(launcher.session_state() == raggedy::runtime::SessionState::exited);
     assert(launcher_files.written_bytes == bytes_from("payload"));
     assert(launcher.downloads().tasks().size() == 1);
