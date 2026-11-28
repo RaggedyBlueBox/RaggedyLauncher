@@ -75,7 +75,7 @@ jobs:
       - name: Sign APPX and write hash
         shell: pwsh
         run: |
-          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object { [version]$_.Directory.Name } -Descending | Select-Object -First 1
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
           if (-not $signtool) { throw 'signtool.exe was not found.' }
           & $signtool.FullName sign /fd SHA256 /f 'src/host/uwp/RaggedyLauncher_TemporaryKey.pfx' /p $env:CERT_PASSWORD $env:APPX_PATH
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
