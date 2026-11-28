@@ -25,3 +25,7 @@ A real rendering implementation must provide the desktop graphics behavior requi
 - Xbox UWP limitations: https://learn.microsoft.com/en-us/uwp/extension-sdks/uwp-limitations-on-xbox
 
 These are engineering requirements and references, not a claim that a runtime, renderer, or game is already implemented.
+
+## Windows and Linux desktop targets
+
+Windows and Linux must retain the same two modpack choices, verified account/ownership flow, profile isolation, and controller-first interface. Linux needs a native desktop host and process/graphics integration, with an AppImage built from the actual launcher and its documented redistributable dependencies. CI should verify that the AppImage starts on a clean Linux environment. A packaged placeholder is not a playable release.

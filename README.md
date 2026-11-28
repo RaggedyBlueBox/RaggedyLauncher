@@ -1,6 +1,6 @@
 # Raggedy Launcher
 
-Raggedy Launcher is a controller-first Minecraft Java launcher for Xbox Series S|X in Developer Mode and Windows. This repository is a clean-room implementation: original code, original UI, original docs, and original assets under the MIT license.
+Raggedy Launcher is a controller-first Minecraft Java launcher for Xbox Series S|X in Developer Mode, Windows, and Linux. This repository is a clean-room implementation: original code, original UI, original docs, and original assets under the MIT license.
 
 This is an independently authored project with its own source, architecture, file layout, strings, scripts, schemas, UI, and assets.
 
@@ -25,6 +25,10 @@ Independent implementation phase:
 - Core tests and CI for the portable code.
 
 An approved Microsoft application ID, target manifests, and a loopback process bridge are required for a live Minecraft session. Diagnostics and telemetry stay off unless enabled by the user.
+
+## Platform status
+
+The UWP shell targets Xbox and Windows but is not yet a playable launcher. A Linux desktop host and an AppImage distribution are planned; neither is implemented yet. The portable core is shared across these platforms.
 
 ## Build and test the core
 
