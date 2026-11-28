@@ -50,8 +50,9 @@ jobs:
           $artifacts = Join-Path $env:GITHUB_WORKSPACE 'artifacts'
           & msbuild 'src/host/uwp/RaggedyLauncher.vcxproj' /m /p:Configuration=Release /p:Platform=x64 /p:XamlLanguage=CppWinRT /p:CppWinRTProjectLanguage=C++/WinRT /p:AppxBundle=Never /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=false "/p:AppxPackageDir=$artifacts\"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $appx = Get-ChildItem -Path $artifacts -Filter '*.appx' -Recurse | Select-Object -First 1
-          if (-not $appx) { throw 'APPX was not produced.' }
+          $appx = @(Get-ChildItem -Path $artifacts -Filter 'RaggedyLauncher_*_x64.msix' -Recurse | Where-Object { $_.FullName -notmatch '[\\/]Dependencies[\\/]' })
+          if ($appx.Count -ne 1) { throw "Expected exactly one x64 launcher MSIX; found $($appx.Count)." }
+          $appx = $appx[0]
           "APPX_PATH=$($appx.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Inspect generated XAML files
@@ -87,7 +88,8 @@ jobs:
           name: independent-appx
           path: |
             artifacts/**/*.appx
-            artifacts/**/*.appx.sha256
+            artifacts/**/*.msix
+            artifacts/**/*.msix.sha256
             artifacts/**/*.cer
           if-no-files-found: error
 
@@ -101,7 +103,8 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             artifacts/**/*.appx
-            artifacts/**/*.appx.sha256
+            artifacts/**/*.msix
+            artifacts/**/*.msix.sha256
             artifacts/**/*.cer
 
       - name: Deploy to Xbox
