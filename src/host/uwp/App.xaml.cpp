@@ -8,7 +8,6 @@
 #endif
 
 #include <winrt/Windows.ApplicationModel.h>
-#include <winrt/Windows.UI.Xaml.Media.h>
 
 using namespace winrt;
 using namespace Windows::ApplicationModel;
@@ -23,26 +22,6 @@ namespace winrt::RaggedyLauncher::implementation
     App::App()
     {
         InitializeComponent();
-        // Some C++/WinRT XAML build configurations generate an empty app
-        // initializer. Ensure the page's app-level brushes exist in that case.
-        const auto resources = Resources();
-        const auto ensure_brush = [&resources](wchar_t const* name, uint8_t r, uint8_t g, uint8_t b)
-        {
-            auto key = box_value(name);
-            if (!resources.HasKey(key))
-            {
-                resources.Insert(key, Windows::UI::Xaml::Media::SolidColorBrush{Windows::UI::Color{255, r, g, b}});
-            }
-        };
-        ensure_brush(L"AppBackgroundBrush", 0x0B, 0x10, 0x20);
-        ensure_brush(L"PanelBrush", 0x14, 0x1B, 0x36);
-        ensure_brush(L"PanelAltBrush", 0x1B, 0x24, 0x44);
-        ensure_brush(L"TextBrush", 0xF2, 0xF6, 0xFF);
-        ensure_brush(L"MutedBrush", 0xA8, 0xB6, 0xD8);
-        ensure_brush(L"AccentBlueBrush", 0x3E, 0x85, 0xFF);
-        ensure_brush(L"AccentMintBrush", 0x4F, 0xE2, 0xC1);
-        ensure_brush(L"FocusBrush", 0xFF, 0xCD, 0x52);
-        ensure_brush(L"DangerBrush", 0xFF, 0x64, 0x64);
         launcher_ = std::make_unique<raggedy::app::Launcher>(http_, files_, crypto_, runner_, clock_, logger_);
         launcher_->set_state_root("state");
         active_launcher_ = launcher_.get();
