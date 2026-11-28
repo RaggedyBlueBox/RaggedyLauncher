@@ -167,6 +167,19 @@ namespace winrt::RaggedyLauncher::implementation
             const auto item = unbox_value<hstring>(args.AddedItems().First().Current());
             selected_pack_id_ = item == L"Re-Console" ? "re-console" : "simply-legacy";
             selected_target_id_.clear();
+            auto& store = launcher_->profiles();
+            for (const auto& profile : store.profiles)
+            {
+                if (profile.pack_id == selected_pack_id_)
+                {
+                    store.active_profile_id = profile.id;
+                    selected_target_id_ = profile.target_id;
+                    std::string error;
+                    if (!launcher_->save_profiles(error)) ContentStatusText().Text(to_hstring(error));
+                    break;
+                }
+            }
+            profiles_ = store;
             PopulateVersions();
         });
 
@@ -343,7 +356,12 @@ namespace winrt::RaggedyLauncher::implementation
                     store.profiles.front().target_id = selected_target_id_;
                 }
                 std::string error;
-                launcher_->save_profiles(error);
+                if (!launcher_->save_profiles(error))
+                {
+                    ContentStatusText().Text(to_hstring(error));
+                    return;
+                }
+                profiles_ = store;
             }
             ContentStatusText().Text(L"Selected " + item + L". Downloads start when you press Play.");
             return;
