@@ -47,7 +47,7 @@ namespace winrt::RaggedyLauncher::implementation
 
     void App::OnLaunched(LaunchActivatedEventArgs const&)
     {
-        auto root = Window::Current().Content().as<Frame>();
+        auto root = Window::Current().Content().try_as<Frame>();
         if (root == nullptr)
         {
             root = Frame();
