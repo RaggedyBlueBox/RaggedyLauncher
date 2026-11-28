@@ -53,7 +53,19 @@ namespace winrt::RaggedyLauncher::implementation
 
     MainPage::MainPage()
     {
-        InitializeComponent();
+        try
+        {
+            InitializeComponent();
+        }
+        catch (winrt::hresult_error const& error)
+        {
+            TextBlock message;
+            message.Text(hstring{L"Launcher interface could not load: "} + error.message());
+            message.TextWrapping(TextWrapping::Wrap);
+            message.Margin(Thickness{48, 48, 48, 48});
+            Content(message);
+            return;
+        }
         launcher_ = App::launcher();
         if (launcher_ != nullptr)
         {
