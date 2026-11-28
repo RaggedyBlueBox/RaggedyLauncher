@@ -38,6 +38,8 @@ namespace winrt::RaggedyLauncher::implementation
         raggedy::catalog::Catalog catalog_;
         PageMode mode_ = PageMode::sign_in;
         std::string selected_target_id_ = "sl-26-3";
+        std::string selected_pack_id_ = "simply-legacy";
+        bool updating_packs_ = false;
         std::vector<std::pair<std::wstring, std::string>> version_options_;
 
         void Refresh();
@@ -46,7 +48,6 @@ namespace winrt::RaggedyLauncher::implementation
         void PopulateVersions();
         void SelectVersionItem(hstring const& item);
         void StartPlay();
-        Windows::UI::Xaml::Media::Imaging::WriteableBitmap CreateQrBitmap(int scale, int quiet_modules);
     };
 }
 

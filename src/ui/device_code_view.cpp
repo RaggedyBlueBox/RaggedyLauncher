@@ -43,7 +43,7 @@ namespace raggedy::ui
         DeviceCodeView view;
         view.title = L"Raggedy Launcher";
         view.heading = L"Sign in with Microsoft";
-        view.instructions = L"Open the link on your phone or computer, then enter this code. The QR code opens the same page.";
+        view.instructions = L"Open the link on your phone or computer, then enter this code.";
         view.formatted_code = widen(auth::format_user_code(session.challenge.user_code));
         view.link_label = session.challenge.verification_uri.empty()
             ? L"microsoft.com/link"
@@ -51,7 +51,7 @@ namespace raggedy::ui
         view.status = status_text(session);
         view.show_qr = auth::needs_display_code(session);
         view.show_copy = auth::needs_display_code(session);
-        view.show_retry = session.stage == auth::Stage::failed || session.stage == auth::Stage::cancelled;
+        view.show_retry = session.stage == auth::Stage::idle || session.stage == auth::Stage::failed || session.stage == auth::Stage::cancelled;
         view.show_back = session.stage != auth::Stage::waiting && session.stage != auth::Stage::verifying;
         view.show_progress = session.stage == auth::Stage::requesting || session.stage == auth::Stage::verifying;
         return view;

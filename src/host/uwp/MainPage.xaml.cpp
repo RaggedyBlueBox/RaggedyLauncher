@@ -48,89 +48,7 @@ namespace winrt::RaggedyLauncher::implementation
             return winrt::hstring{widen(text)};
         }
 
-        // QR code generation for Microsoft link
-        constexpr std::size_t qr_size = 25;
 
-        constexpr std::array<std::string_view, qr_size> microsoft_link_rows{
-            "1111110010011101110111111",
-            "1000010010011111000100001",
-            "1011010100001100100101101",
-            "1011010111000111100101101",
-            "1000010101000000000100001",
-            "1111110100101011010111111",
-            "0000000100101010010000000",
-            "1011110000000010010111100",
-            "0101000000011101111110001",
-            "0010000100110100110011010",
-            "1111110010001101000001100",
-            "1010000111000111111100001",
-            "1111010101100000011111100",
-            "1100101100001010110010010",
-            "1001110000100010100011100",
-            "1000111001111110011010100",
-            "1010000000110101100110010",
-            "1011010000001100011110111",
-            "0000000110000111110001111",
-            "1111110000000001110101100",
-            "1000010100001010110000011",
-            "1011010100101101110011100",
-            "1011010111100110110111110",
-            "1000010010011001011011010",
-            "1111110101011000101111100"
-        };
-
-        constexpr bool microsoft_link_module(int x, int y)
-        {
-            if (x < 0 || y < 0 || x >= static_cast<int>(qr_size) || y >= static_cast<int>(qr_size))
-            {
-                return false;
-            }
-            return microsoft_link_rows[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)] == '1';
-        }
-
-        std::string make_microsoft_link_uri(std::string_view verification_uri, std::string_view user_code)
-        {
-            std::string uri(verification_uri);
-            if (!uri.empty() && uri.back() != '/')
-            {
-                uri.push_back('/');
-            }
-            uri += user_code;
-            return uri;
-        }
-
-        winrt::Windows::UI::Xaml::Media::Imaging::WriteableBitmap create_qr_bitmap(std::string_view uri, int scale, int quiet_modules)
-        {
-            const int modules = static_cast<int>(qr_size) + 2 * quiet_modules;
-            const int pixel_size = modules * scale;
-            auto bitmap = winrt::Windows::UI::Xaml::Media::Imaging::WriteableBitmap(pixel_size, pixel_size);
-
-            auto pixel_buffer = bitmap.PixelBuffer();
-            std::vector<uint32_t> pixels(pixel_size * pixel_size);
-
-            for (int y = 0; y < pixel_size; ++y)
-            {
-                for (int x = 0; x < pixel_size; ++x)
-                {
-                    const int mx = x / scale - quiet_modules;
-                    const int my = y / scale - quiet_modules;
-                    const bool dark = microsoft_link_module(mx, my);
-                    pixels[y * pixel_size + x] = dark ? 0xFF000000 : 0xFFFFFFFF;
-                }
-            }
-
-            // Copy pixels to buffer using DataWriter
-            auto data_writer = winrt::Windows::Storage::Streams::DataWriter();
-            for (uint32_t pixel : pixels)
-            {
-                data_writer.WriteUInt32(pixel);
-            }
-            auto buffer = data_writer.DetachBuffer();
-            pixel_buffer = buffer;
-
-            bitmap.Invalidate();
-            return bitmap;
-        }
     }
 
     MainPage::MainPage()
@@ -143,7 +61,6 @@ namespace winrt::RaggedyLauncher::implementation
             profiles_ = launcher_->profiles();
         }
         catalog_ = raggedy::catalog::make_built_in_catalog();
-        QrImage().Source(CreateQrBitmap(8, 2));
 
         poll_timer_.Interval(std::chrono::seconds{1});
         poll_timer_.Tick([this](auto const&, auto const&)
@@ -182,7 +99,7 @@ namespace winrt::RaggedyLauncher::implementation
         CopyButton().Click([this](auto const&, auto const&)
         {
             DataPackage package;
-            package.SetText(to_hstring(raggedy::auth::format_user_code(session_.challenge.user_code)));
+            package.SetText(to_hstring(raggedy::auth::format_user_code(launcher_->auth_flow().session.challenge.user_code)));
             Clipboard::SetContent(package);
             StatusText().Text(L"Code copied.");
         });
@@ -244,6 +161,15 @@ namespace winrt::RaggedyLauncher::implementation
             ContentStatusText().Text(hstring{L"Selected: "} + item);
         });
 
+        PackList().SelectionChanged([this](auto const&, auto const& args)
+        {
+            if (updating_packs_ || args.AddedItems().Size() == 0) return;
+            const auto item = unbox_value<hstring>(args.AddedItems().First().Current());
+            selected_pack_id_ = item == L"Re-Console" ? "re-console" : "simply-legacy";
+            selected_target_id_.clear();
+            PopulateVersions();
+        });
+
         VersionList().SelectionChanged([this](auto const&, auto const& args)
         {
             if (args.AddedItems().Size() == 0)
@@ -277,12 +203,6 @@ namespace winrt::RaggedyLauncher::implementation
         Refresh();
     }
 
-    winrt::Windows::UI::Xaml::Media::Imaging::WriteableBitmap MainPage::CreateQrBitmap(int scale, int quiet_modules)
-    {
-        const std::string uri = make_microsoft_link_uri(session_.challenge.verification_uri, session_.challenge.user_code);
-        return create_qr_bitmap(uri, scale, quiet_modules);
-    }
-
     void MainPage::Refresh()
     {
         if (launcher_ == nullptr)
@@ -292,7 +212,18 @@ namespace winrt::RaggedyLauncher::implementation
 
         const auto session = launcher_->auth_flow().session;
         const auto view = raggedy::ui::make_device_code_view(session);
+        session_ = session;
+        const bool authenticated = session.stage == raggedy::auth::Stage::signed_in && session.entitlement_verified;
+        SignInPanel().Visibility(authenticated ? Visibility::Collapsed : Visibility::Visible);
+        ShellPanel().Visibility(authenticated ? Visibility::Visible : Visibility::Collapsed);
+        if (authenticated && mode_ == PageMode::sign_in)
+        {
+            mode_ = PageMode::menu;
+            RefreshShell();
+        }
+        if (!authenticated) mode_ = PageMode::sign_in;
         CodeText().Text(to_hstring(view.formatted_code));
+        LinkText().Text(to_hstring(view.link_label));
         StatusText().Text(to_hstring(view.status));
         CopyButton().Visibility(view.show_copy ? Visibility::Visible : Visibility::Collapsed);
         RetryButton().Visibility(view.show_retry ? Visibility::Visible : Visibility::Collapsed);
@@ -328,9 +259,9 @@ namespace winrt::RaggedyLauncher::implementation
 
     void MainPage::PopulateVersions()
     {
-        const std::string pack_id = "simply-legacy";
+        const std::string pack_id = selected_pack_id_;
         const raggedy::core::Profile* profile = raggedy::storage::find_profile(profiles_, profiles_.active_profile_id);
-        if (profile != nullptr && !profile->target_id.empty())
+        if (selected_target_id_.empty() && profile != nullptr && !profile->target_id.empty() && profile->target_id.rfind(pack_id == "re-console" ? "rc-" : "sl-", 0) == 0)
         {
             selected_target_id_ = profile->target_id;
         }
@@ -338,14 +269,15 @@ namespace winrt::RaggedyLauncher::implementation
         const auto entries = catalog_.entries_for(pack_id, true);
         const auto model = raggedy::ui::make_version_screen_model(entries, selected_target_id_, 0, 0, true);
 
+        updating_packs_ = true;
         PackList().Items().Clear();
         VersionList().Items().Clear();
         version_options_.clear();
 
-        for (const std::wstring& pack : model.packs)
-        {
-            PackList().Items().Append(box_value(pack));
-        }
+        PackList().Items().Append(box_value(hstring{L"Simply Legacy"}));
+        PackList().Items().Append(box_value(hstring{L"Re-Console"}));
+        PackList().SelectedIndex(selected_pack_id_ == "re-console" ? 1 : 0);
+        updating_packs_ = false;
 
         for (const raggedy::catalog::Entry& entry : entries)
         {

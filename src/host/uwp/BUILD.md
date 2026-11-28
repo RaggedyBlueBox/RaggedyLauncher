@@ -49,7 +49,7 @@ Follow the steps in `docs/AUTH-STRATEGY.md`. Use **Personal Microsoft accounts o
 
 The launcher verifies ownership before any target manifest is read or download is queued. The process bridge receives JSON with an `arguments` array and must return JSON with `exit_code` and `output` fields. Tokens and account identifiers are never logged.
 
-The sign-in page uses the portable device-code view model and draws a QR matrix for the Microsoft link page.
+The sign-in page shows the Microsoft verification link and device code.
 
 ## Automated release and Xbox deploy
 

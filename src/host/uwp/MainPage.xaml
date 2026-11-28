@@ -32,10 +32,6 @@
                         <TextBlock x:Name="HeadingText" Text="Sign in with Microsoft" FontSize="40" FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="InstructionsText" Text="Open the link on your phone or computer, then enter this code." FontSize="18" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
 
-                        <Border x:Name="QrCard" Width="224" Height="224" CornerRadius="18" Background="White" Padding="18" HorizontalAlignment="Left" BorderBrush="{ThemeResource FocusBrush}" BorderThickness="3">
-                            <Image x:Name="QrImage" Width="188" Height="188" Stretch="Uniform"/>
-                        </Border>
-
                         <Border CornerRadius="16" Background="{ThemeResource PanelAltBrush}" Padding="20,14" HorizontalAlignment="Left" BorderBrush="{ThemeResource AccentBlueBrush}" BorderThickness="2">
                             <TextBlock x:Name="CodeText" Text="---- ----" FontSize="34" FontWeight="SemiBold" Foreground="{ThemeResource TextBrush}" CharacterSpacing="4"/>
                         </Border>
@@ -50,7 +46,7 @@
                             <Border Width="34" Height="34" CornerRadius="17" Background="{ThemeResource AccentMintBrush}">
                                 <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#0B1020"/>
                             </Border>
-                            <TextBlock Text="Scan the code or open the link on another device." FontSize="18" Foreground="{ThemeResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Open the link on another device." FontSize="18" Foreground="{ThemeResource TextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Spacing="14">
@@ -133,7 +129,7 @@
 
                         <Border x:Name="MenuContentPanel" Grid.Row="1" CornerRadius="18" Background="{ThemeResource PanelBrush}" Padding="30" Margin="0,24,0,0">
                             <StackPanel Spacing="16" VerticalAlignment="Center">
-                                <TextBlock Text="Play is ready" FontSize="26" Foreground="{ThemeResource AccentMintBrush}"/>
+                                <TextBlock Text="Choose a version" FontSize="26" Foreground="{ThemeResource AccentMintBrush}"/>
                                 <TextBlock Text="Choose Versions to review the built-in modpacks. Downloads and installs start only when you press Play." FontSize="18" Foreground="{ThemeResource TextBrush}" TextWrapping="Wrap"/>
                                 <TextBlock Text="Profiles keep worlds, mods, and settings separate." FontSize="18" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
