@@ -91,6 +91,7 @@ jobs:
             artifacts/**/*.msix
             artifacts/**/*.msix.sha256
             artifacts/**/*.cer
+            src/host/uwp/x64/Release/RaggedyLauncher.map
           if-no-files-found: error
 
       - name: Create release
