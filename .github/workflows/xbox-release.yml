@@ -127,12 +127,18 @@ jobs:
           $cer = Get-ChildItem -Path (Join-Path $env:GITHUB_WORKSPACE 'artifacts') -Filter '*.cer' -Recurse | Select-Object -First 1
           if ($cer) { $null = Invoke-Xdp @('-F', "certificate=@$($cer.FullName)", "$base/api/app/packagemanager/certificate") }
           $appxName = [IO.Path]::GetFileName($env:APPX_PATH)
-          $install = Invoke-Xdp @('-F', "package=@$($env:APPX_PATH)", "$base/api/app/packagemanager/package?package=$appxName")
+          $dependency = Get-ChildItem -Path (Join-Path $env:GITHUB_WORKSPACE 'artifacts') -Filter 'Microsoft.VCLibs.x64.14.00.appx' -Recurse | Select-Object -First 1
+          if (-not $dependency) { throw 'The x64 Visual C++ runtime dependency is missing.' }
+          $install = Invoke-Xdp @('-F', "package=@$($env:APPX_PATH)", '-F', "dependency=@$($dependency.FullName)", "$base/api/app/packagemanager/package?package=$appxName")
           if ($install.Code -lt 200 -or $install.Code -ge 300) { throw "Install request failed: $($install.Code) $($install.Body)" }
           $done = $false
           for ($i = 0; $i -lt 90; $i++) {
             $state = Invoke-Xdp @("$base/api/app/packagemanager/state")
-            if ($state.Code -eq 200) { $done = $true; break }
+            if ($state.Code -eq 200) {
+              $result = $state.Body | ConvertFrom-Json
+              if (-not $result.Success) { throw "Install failed: $($state.Body)" }
+              $done = $true; break
+            }
             if ($state.Code -ne 204 -and $state.Code -ne 404) { throw "Install state failed: $($state.Code) $($state.Body)" }
             Start-Sleep -Seconds 5
           }
