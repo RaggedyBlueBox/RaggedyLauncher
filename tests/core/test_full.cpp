@@ -394,6 +394,8 @@ int main()
     std::string release_error;
     assert(raggedy::mods::select_modrinth_pack_release(versions, "26.3", "fabric", release, release_error));
     assert(release.id == "v1" && release.sha512 == std::string(128, 'a'));
+    versions.array[0].object["files"].array[0].object["primary"] = raggedy::core::JsonValue::from_bool(false);
+    assert(raggedy::mods::select_modrinth_pack_release(versions, "26.3", "fabric", release, release_error));
     assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.2", "fabric", release, release_error));
     assert(release.id.empty());
     assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.3", "quilt", release, release_error));

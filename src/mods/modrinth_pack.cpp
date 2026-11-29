@@ -53,11 +53,19 @@ namespace raggedy::mods
                 || !contains(version.get("game_versions"), game_version) || !contains(version.get("loaders"), loader)) continue;
             const auto* files = version.get("files");
             if (!files || files->type != core::JsonType::array) continue;
+            const bool has_primary = std::any_of(files->array.begin(), files->array.end(), [](const auto& file)
+            {
+                const auto* primary = file.type == core::JsonType::object ? file.get("primary") : nullptr;
+                return primary && primary->type == core::JsonType::boolean && primary->boolean;
+            });
+            std::size_t index = 0;
             for (const auto& file : files->array)
             {
+                const bool first_file = index++ == 0;
                 if (file.type != core::JsonType::object) continue;
                 const auto* primary = file.get("primary");
-                if (!primary || primary->type != core::JsonType::boolean || !primary->boolean) continue;
+                const bool is_primary = primary && primary->type == core::JsonType::boolean && primary->boolean;
+                if (!is_primary && (has_primary || !first_file)) continue;
                 const auto* hashes = file.get("hashes");
                 if (!hashes || hashes->type != core::JsonType::object) continue;
                 ModrinthPackRelease candidate{field(version, "id"), field(version, "version_number"),
