@@ -18,7 +18,7 @@
 
                 <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="14" Margin="0,0,0,12">
                     <Border Width="44" Height="44" CornerRadius="12" Background="#3E85FF">
-                        <Image Source="ms-appx:///Assets/Square44x44Logo.png" Stretch="Uniform"/>
+                        <Image Source="ms-appx:///Assets/HeaderLogo.png" Stretch="Uniform"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="RAGGEDY LAUNCHER" FontSize="20" FontWeight="SemiBold" Foreground="#F2F6FF" CharacterSpacing="3"/>
@@ -96,7 +96,7 @@
 
                 <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="14" Margin="0,0,0,24">
                     <Border Width="44" Height="44" CornerRadius="12" Background="#3E85FF">
-                        <Image Source="ms-appx:///Assets/Square44x44Logo.png" Stretch="Uniform"/>
+                        <Image Source="ms-appx:///Assets/HeaderLogo.png" Stretch="Uniform"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="RAGGEDY LAUNCHER" FontSize="20" FontWeight="SemiBold" Foreground="#F2F6FF" CharacterSpacing="3"/>
