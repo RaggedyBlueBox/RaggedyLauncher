@@ -10,8 +10,10 @@ on:
       deploy:
         description: Deploy to Xbox Device Portal
         type: boolean
-        default: true
+        default: false
   push:
+    branches:
+      - fix/xbox-build
     tags:
       - 'v*'
 
@@ -95,12 +97,15 @@ jobs:
           if-no-files-found: error
 
       - name: Create release
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.create_release) || github.ref_type == 'tag' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.create_release) || github.event_name == 'push' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v0.1.{0}', github.run_number) }}
           name: Raggedy Launcher Independent ${{ github.ref_type == 'tag' && github.ref_name || format('v0.1.{0}', github.run_number) }}
           generate_release_notes: true
+          prerelease: true
+          body: |
+            Development preview: Microsoft sign-in and Xbox installation are under active testing. Minecraft gameplay is not yet available in this build. The package uses a self-signed certificate included below.
           fail_on_unmatched_files: true
           files: |
             artifacts/**/*.appx
