@@ -13,6 +13,7 @@
 #include "raggedy/platform/interfaces.hpp"
 #include "raggedy/remote/session.hpp"
 #include "raggedy/runtime/launch_plan_builder.hpp"
+#include "raggedy/mods/modrinth_pack.hpp"
 #include "raggedy/runtime/session.hpp"
 #include "raggedy/storage/profile_store.hpp"
 #include "raggedy/storage/settings.hpp"
@@ -376,6 +377,17 @@ int main()
     assert(raggedy::auth::poll_device_code(denied_http, denied_clock, denied_flow, auth_error) == raggedy::auth::PollResult::denied);
     assert(denied_flow.session.stage == raggedy::auth::Stage::failed);
     assert(auth_error.find("declined") != std::string::npos);
+
+    raggedy::core::JsonValue versions;
+    const std::string release_json = R"([{"id":"v1","version_number":"release-1","version_type":"release","game_versions":["26.3"],"loaders":["fabric"],"files":[{"primary":true,"url":"https://cdn.modrinth.com/example.mrpack","filename":"example.mrpack","hashes":{"sha512":")" + std::string(128, 'a') + R"("}}]}])";
+    assert(raggedy::core::parse_json(release_json, versions));
+    raggedy::mods::ModrinthPackRelease release;
+    std::string release_error;
+    assert(raggedy::mods::select_modrinth_pack_release(versions, "26.3", "fabric", release, release_error));
+    assert(release.id == "v1" && release.sha512 == std::string(128, 'a'));
+    assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.2", "fabric", release, release_error));
+    assert(release.id.empty());
+    assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.3", "quilt", release, release_error));
 
     FakeSequenceHttp launcher_http;
     launcher_http.responses = {

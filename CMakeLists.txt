@@ -21,6 +21,7 @@ add_library(raggedy_core
     src/mods/mod_plan.cpp
     src/mods/safety.cpp
     src/mods/mod_source.cpp
+    src/mods/modrinth_pack.cpp
     src/mods/mod_pack.cpp
     src/performance/options.cpp
     src/controller/navigation.cpp
