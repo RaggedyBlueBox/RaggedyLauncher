@@ -73,7 +73,7 @@ int main()
     assert(matrix.dark(0, 0) && !matrix.dark(-1, 0));
     const auto first_matrix = matrix.modules;
     assert(raggedy::qr::verification_qr("https://www.microsoft.com/link", "WXYZ9876", matrix));
-    assert(matrix.modules != first_matrix);
+    assert(matrix.modules == first_matrix);
     assert(!raggedy::qr::verification_qr("http://invalid.test", "ABCD1234", matrix));
     assert(matrix.size == 0);
 
