@@ -3,7 +3,7 @@
 #include "raggedy/core/profile.hpp"
 #include "raggedy/core/version.hpp"
 #include "raggedy/graphics/translation.hpp"
-#include "raggedy/qr/microsoft_link.hpp"
+#include "raggedy/qr/verification_qr.hpp"
 #include "raggedy/ui/device_code_view.hpp"
 #include "raggedy/ui/theme.hpp"
 
@@ -50,7 +50,7 @@ int main()
     assert(session.stage == raggedy::auth::Stage::requesting);
     raggedy::auth::set_challenge(session, {"abcd1234efgh", "https://example.invalid/link", 600, 5});
     assert(session.stage == raggedy::auth::Stage::waiting);
-    assert(raggedy::auth::format_user_code(session.challenge.user_code) == "ABCD-1234-EFGH");
+    assert(raggedy::auth::format_user_code(session.challenge.user_code) == "abcd1234efgh");
     assert(raggedy::auth::needs_display_code(session));
     raggedy::auth::mark_verifying(session);
     assert(session.stage == raggedy::auth::Stage::verifying);
@@ -65,12 +65,14 @@ int main()
     raggedy::auth::set_challenge(session, {"abcd1234efgh", "https://example.invalid/link", 600, 5});
     const raggedy::ui::DeviceCodeView waiting = raggedy::ui::make_device_code_view(session);
     assert(waiting.show_qr && waiting.show_copy);
-    assert(waiting.formatted_code == L"ABCD-1234-EFGH");
+    assert(waiting.formatted_code == L"abcd1234efgh");
 
-    assert(raggedy::qr::qr_size == 25);
-    assert(raggedy::qr::microsoft_link_module(0, 0));
-    assert(!raggedy::qr::microsoft_link_module(0, 6));
-    assert(raggedy::qr::microsoft_link_module(24, 0));
+    raggedy::qr::Matrix matrix;
+    assert(raggedy::qr::verification_qr("https://microsoft.com/devicelogin", matrix));
+    assert(matrix.size >= 21 && matrix.modules.size() == static_cast<std::size_t>(matrix.size * matrix.size));
+    assert(matrix.dark(0, 0) && !matrix.dark(-1, 0));
+    assert(!raggedy::qr::verification_qr("http://invalid.test", matrix));
+    assert(matrix.size == 0);
 
     assert(raggedy::graphics::supported_translation(
         raggedy::graphics::ApiFamily::opengl,

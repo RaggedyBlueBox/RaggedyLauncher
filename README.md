@@ -14,7 +14,7 @@ Independent implementation phase:
 - Provenance rules, dependency tracking, architecture, and behavior requirements.
 - Portable C++ core for versions, profiles, catalog filtering, device-code auth, entitlement checks, downloads, launch planning, mod plans, controller navigation, diagnostics, and remote sessions.
 - Official Microsoft device-code request and polling, followed by Xbox Live, XSTS, Minecraft sign-in, and Java Edition ownership verification.
-- Original device-code view model with a copyable user code.
+- Device-code view with a scannable verification URL and copyable, unmodified user code.
 - Original UWP host with a TV-friendly sign-in page, main menu, version screen, and generated app assets.
 - UWP services for HTTP, local state files, SHA-256, a steady clock, and redacted debug logging.
 - Mod source result parsing, filtering, sanitization, and `.mrpack` import/export validation.

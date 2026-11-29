@@ -45,17 +45,13 @@ namespace raggedy::storage
             {
                 return true;
             }
-            if (value.size() > 64)
+            if (value.size() != 36) return false;
+            for (std::size_t i = 0; i < value.size(); ++i)
             {
-                return false;
-            }
-            for (const char c : value)
-            {
+                const bool separator = i == 8 || i == 13 || i == 18 || i == 23;
+                const char c = value[i];
                 const bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-                if (!hex && c != '-')
-                {
-                    return false;
-                }
+                if ((separator && c != '-') || (!separator && !hex)) return false;
             }
             return true;
         }

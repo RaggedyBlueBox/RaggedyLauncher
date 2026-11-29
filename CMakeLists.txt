@@ -45,9 +45,11 @@ add_library(raggedy_core
     src/ui/screen_models.cpp
     src/diagnostics/report.cpp
     src/remote/session.cpp
+    src/qr/verification_qr.cpp
+    third_party/qrcodegen/qrcodegen.cpp
 )
 
-target_include_directories(raggedy_core PUBLIC include PRIVATE third_party/openjdk-jni)
+target_include_directories(raggedy_core PUBLIC include PRIVATE third_party/openjdk-jni third_party/qrcodegen)
 if(WIN32)
     target_include_directories(raggedy_core PRIVATE third_party/openjdk-jni/windows)
 else()

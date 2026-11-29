@@ -2,7 +2,6 @@
 
 #include "raggedy/core/json.hpp"
 
-#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -26,17 +25,7 @@ namespace raggedy::auth
 
     std::string format_user_code(std::string_view code)
     {
-        std::string formatted;
-        for (std::size_t i = 0; i < code.size(); ++i)
-        {
-            if (i != 0 && i % 4 == 0)
-            {
-                formatted.push_back('-');
-            }
-            const unsigned char value = static_cast<unsigned char>(code[i]);
-            formatted.push_back(static_cast<char>(std::toupper(value)));
-        }
-        return formatted;
+        return std::string(code);
     }
 
     void begin_request(DeviceCodeSession& session)

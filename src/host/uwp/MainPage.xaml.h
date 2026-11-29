@@ -9,6 +9,7 @@
 #include "raggedy/catalog/built_in.hpp"
 #include "raggedy/storage/profile_store.hpp"
 #include "raggedy/storage/settings.hpp"
+#include "raggedy/qr/verification_qr.hpp"
 
 #include <string>
 #include <utility>
@@ -40,6 +41,8 @@ namespace winrt::RaggedyLauncher::implementation
         std::string selected_target_id_ = "sl-26-3";
         std::string selected_pack_id_ = "simply-legacy";
         bool updating_packs_ = false;
+        bool auth_busy_ = false;
+        std::string displayed_qr_uri_;
         std::vector<std::pair<std::wstring, std::string>> version_options_;
 
         void Refresh();
@@ -48,6 +51,10 @@ namespace winrt::RaggedyLauncher::implementation
         void PopulateVersions();
         void SelectVersionItem(hstring const& item);
         void StartPlay();
+        winrt::fire_and_forget SaveClientIdAsync();
+        winrt::fire_and_forget BeginSignInAsync();
+        winrt::fire_and_forget PollSignInAsync();
+        Windows::UI::Xaml::Media::Imaging::WriteableBitmap MakeQrBitmap(raggedy::qr::Matrix const& matrix);
     };
 }
 

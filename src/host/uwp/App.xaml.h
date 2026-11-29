@@ -28,6 +28,8 @@ namespace winrt::RaggedyLauncher::implementation
         RedactingLogger logger_;
         std::unique_ptr<raggedy::app::Launcher> launcher_;
         static raggedy::app::Launcher* active_launcher_;
+        bool initialization_started_ = false;
+        winrt::fire_and_forget InitializeAsync(Windows::UI::Xaml::Controls::Frame root);
     };
 }
 

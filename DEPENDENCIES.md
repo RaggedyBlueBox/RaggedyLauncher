@@ -7,7 +7,7 @@ This project has no vendored third-party runtime dependencies in the portable co
 - C++20 compiler.
 - CMake, optional.
 - Pillow, development-time only, used to generate original PNG app assets.
-- QR code matrix generated from the official Microsoft verification URL and stored as data in `include/raggedy/qr/microsoft_link.hpp`.
+- QR codes use the separately licensed upstream library listed below.
 
 ## Vendored archive dependency
 
@@ -20,6 +20,10 @@ This project has no vendored third-party runtime dependencies in the portable co
 ## Linux cryptography
 
 - **OpenSSL libcrypto**, discovered from the build environment, Apache-2.0 for OpenSSL 3.x. Used for SHA-256 and SHA-512 verification; distribution packages must supply its license and a compatible library. No OpenSSL source is vendored here.
+
+## QR encoding
+
+- **QR Code generator library**, Project Nayuki, upstream commit `9a217d443937f60cc56c1458c39a211d7f2d3af5`, MIT license, from https://github.com/nayuki/QR-Code-generator. Its original license notice is retained in both vendored source files in `third_party/qrcodegen`. Used to encode the verification URL returned by Microsoft, without embedding or fabricating a device code.
 
 ## Planned third-party components
 

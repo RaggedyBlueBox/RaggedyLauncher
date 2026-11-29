@@ -26,11 +26,6 @@ namespace winrt::RaggedyLauncher::implementation
         launcher_->set_state_root("state");
         active_launcher_ = launcher_.get();
 
-        std::string error;
-        launcher_->load_settings(error);
-        runner_.set_bridge_url(launcher_->settings().process_bridge_url);
-        launcher_->load_profiles(error);
-
         Suspending([this](auto const&, auto const&)
         {
             if (launcher_ != nullptr)
@@ -54,11 +49,31 @@ namespace winrt::RaggedyLauncher::implementation
             Window::Current().Content(root);
         }
 
-        if (!root.Navigate(winrt::xaml_typename<RaggedyLauncher::MainPage>()))
-        {
-            root.Navigate(winrt::xaml_typename<RaggedyLauncher::MainPage>());
-        }
-
         Window::Current().Activate();
+        if (!initialization_started_)
+        {
+            initialization_started_ = true;
+            InitializeAsync(root);
+        }
+    }
+
+    winrt::fire_and_forget App::InitializeAsync(Frame root)
+    {
+        auto lifetime = get_strong();
+        auto dispatcher = root.Dispatcher();
+        co_await winrt::resume_background();
+        std::string error;
+        bool ready = launcher_->load_settings(error);
+        if (ready)
+        {
+            runner_.set_bridge_url(launcher_->settings().process_bridge_url);
+            ready = launcher_->load_profiles(error);
+        }
+        co_await winrt::resume_foreground(dispatcher);
+        if (ready && root.Navigate(winrt::xaml_typename<RaggedyLauncher::MainPage>())) co_return;
+        TextBlock message;
+        message.Text(L"Launcher initialization failed. Check the saved settings and profiles.");
+        message.TextWrapping(TextWrapping::Wrap);
+        root.Content(message);
     }
 }

@@ -77,7 +77,7 @@ namespace winrt::RaggedyLauncher::implementation
         poll_timer_.Interval(std::chrono::seconds{1});
         poll_timer_.Tick([this](auto const&, auto const&)
         {
-            if (launcher_ == nullptr)
+            if (launcher_ == nullptr || auth_busy_)
             {
                 return;
             }
@@ -88,23 +88,7 @@ namespace winrt::RaggedyLauncher::implementation
                 return;
             }
 
-            std::string error;
-            const auto result = launcher_->poll_sign_in(error);
-            if (result == raggedy::auth::PollResult::pending)
-            {
-                return;
-            }
-            if (result == raggedy::auth::PollResult::success)
-            {
-                StatusText().Text(L"Signed in and entitled.");
-                ContentStatusText().Text(L"Signed in and entitled.");
-            }
-            else
-            {
-                StatusText().Text(to_hstring(error));
-            }
-            poll_timer_.Stop();
-            Refresh();
+            PollSignInAsync();
         });
         poll_timer_.Start();
 
@@ -118,17 +102,12 @@ namespace winrt::RaggedyLauncher::implementation
 
         RetryButton().Click([this](auto const&, auto const&)
         {
-            std::string error;
-            if (launcher_ != nullptr && launcher_->begin_sign_in(error))
-            {
-                StatusText().Text(L"Requesting a sign-in code.");
-                poll_timer_.Start();
-            }
-            else
-            {
-                StatusText().Text(to_hstring(error));
-            }
-            Refresh();
+            BeginSignInAsync();
+        });
+
+        SaveClientIdButton().Click([this](auto const&, auto const&)
+        {
+            SaveClientIdAsync();
         });
 
         BackButton().Click([this](auto const&, auto const&)
@@ -226,10 +205,107 @@ namespace winrt::RaggedyLauncher::implementation
         });
 
         Refresh();
-        if (RetryButton().Visibility() == Visibility::Visible)
+        if (SetupPanel().Visibility() == Visibility::Visible)
+        {
+            ClientIdInput().Focus(FocusState::Programmatic);
+        }
+        else if (RetryButton().Visibility() == Visibility::Visible)
         {
             RetryButton().Focus(FocusState::Programmatic);
         }
+    }
+
+    WriteableBitmap MainPage::MakeQrBitmap(raggedy::qr::Matrix const& matrix)
+    {
+        constexpr int quiet = 4;
+        constexpr int scale = 6;
+        const int side = (matrix.size + quiet * 2) * scale;
+        WriteableBitmap bitmap(side, side);
+        auto access = bitmap.PixelBuffer().as<IBufferByteAccess>();
+        std::uint8_t* pixels = nullptr;
+        check_hresult(access->Buffer(&pixels));
+        for (int y = 0; y < side; ++y)
+        {
+            for (int x = 0; x < side; ++x)
+            {
+                const bool dark = matrix.dark(x / scale - quiet, y / scale - quiet);
+                const std::uint8_t color = dark ? 0 : 255;
+                const auto offset = static_cast<std::size_t>(y * side + x) * 4;
+                pixels[offset] = color;
+                pixels[offset + 1] = color;
+                pixels[offset + 2] = color;
+                pixels[offset + 3] = 255;
+            }
+        }
+        bitmap.Invalidate();
+        return bitmap;
+    }
+
+    winrt::fire_and_forget MainPage::SaveClientIdAsync()
+    {
+        auto lifetime = get_strong();
+        if (!launcher_ || auth_busy_) co_return;
+        auto settings = launcher_->settings();
+        const auto old_id = settings.microsoft_client_id;
+        settings.microsoft_client_id = winrt::to_string(ClientIdInput().Text());
+        if (settings.microsoft_client_id.empty() || !raggedy::storage::valid_settings(settings))
+        {
+            SetupStatusText().Text(L"Enter a valid 36-character application ID.");
+            co_return;
+        }
+        launcher_->settings() = settings;
+        auth_busy_ = true;
+        SaveClientIdButton().IsEnabled(false);
+        auto dispatcher = Dispatcher();
+        co_await winrt::resume_background();
+        std::string error;
+        const bool saved = launcher_->save_settings(error);
+        co_await winrt::resume_foreground(dispatcher);
+        auth_busy_ = false;
+        SaveClientIdButton().IsEnabled(true);
+        if (!saved)
+        {
+            launcher_->settings().microsoft_client_id = old_id;
+            SetupStatusText().Text(to_hstring(error));
+            co_return;
+        }
+        settings_ = launcher_->settings();
+        Refresh();
+        RetryButton().Focus(FocusState::Programmatic);
+    }
+
+    winrt::fire_and_forget MainPage::BeginSignInAsync()
+    {
+        auto lifetime = get_strong();
+        if (!launcher_ || auth_busy_) co_return;
+        auth_busy_ = true;
+        RetryButton().IsEnabled(false);
+        BackButton().IsEnabled(false);
+        StatusText().Text(L"Requesting a sign-in code...");
+        auto dispatcher = Dispatcher();
+        co_await winrt::resume_background();
+        std::string error;
+        const bool started = launcher_->begin_sign_in(error);
+        co_await winrt::resume_foreground(dispatcher);
+        auth_busy_ = false;
+        if (started) poll_timer_.Start();
+        Refresh();
+    }
+
+    winrt::fire_and_forget MainPage::PollSignInAsync()
+    {
+        auto lifetime = get_strong();
+        if (!launcher_ || auth_busy_) co_return;
+        auth_busy_ = true;
+        BackButton().IsEnabled(false);
+        auto dispatcher = Dispatcher();
+        co_await winrt::resume_background();
+        std::string error;
+        const auto result = launcher_->poll_sign_in(error);
+        co_await winrt::resume_foreground(dispatcher);
+        auth_busy_ = false;
+        if (result != raggedy::auth::PollResult::pending) poll_timer_.Stop();
+        Refresh();
     }
 
     void MainPage::Refresh()
@@ -251,9 +327,32 @@ namespace winrt::RaggedyLauncher::implementation
             RefreshShell();
         }
         if (!authenticated) mode_ = PageMode::sign_in;
+        const bool configured = !launcher_->settings().microsoft_client_id.empty();
+        SetupPanel().Visibility(configured ? Visibility::Collapsed : Visibility::Visible);
+        GuidePanel().Visibility(configured ? Visibility::Visible : Visibility::Collapsed);
+        RetryButton().IsEnabled(configured && !auth_busy_);
+        BackButton().IsEnabled(!auth_busy_);
         CodeText().Text(to_hstring(view.formatted_code));
         LinkText().Text(to_hstring(view.link_label));
+        InstructionsText().Text(to_hstring(view.instructions));
         StatusText().Text(to_hstring(view.status));
+        CodeCard().Visibility(view.show_copy ? Visibility::Visible : Visibility::Collapsed);
+        bool qr_ready = false;
+        if (view.show_qr)
+        {
+            if (displayed_qr_uri_ != session.challenge.verification_uri)
+            {
+                raggedy::qr::Matrix matrix;
+                if (raggedy::qr::verification_qr(session.challenge.verification_uri, matrix))
+                {
+                    QrImage().Source(MakeQrBitmap(matrix));
+                    displayed_qr_uri_ = session.challenge.verification_uri;
+                }
+            }
+            qr_ready = displayed_qr_uri_ == session.challenge.verification_uri && !displayed_qr_uri_.empty();
+        }
+        else displayed_qr_uri_.clear();
+        QrCard().Visibility(qr_ready ? Visibility::Visible : Visibility::Collapsed);
         CopyButton().Visibility(view.show_copy ? Visibility::Visible : Visibility::Collapsed);
         RetryButton().Visibility(view.show_retry ? Visibility::Visible : Visibility::Collapsed);
         BackButton().Visibility(view.show_back ? Visibility::Visible : Visibility::Collapsed);
