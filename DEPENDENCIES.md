@@ -13,6 +13,10 @@ This project has no vendored third-party runtime dependencies in the portable co
 
 - **miniz 3.1.2**, from https://github.com/richgel999/miniz/releases/tag/3.1.2, MIT license. Its original license is retained in `third_party/miniz/LICENSE`. Used to read Modrinth `.mrpack` ZIP archives. This dependency comes directly from its upstream project, independently of other launchers.
 
+## JNI development headers
+
+- **OpenJDK 25 JNI headers**, upstream commit `37d0de491651db00b2e5fe90918db7047ee97c8e` from https://github.com/openjdk/jdk25u, GPL-2.0-only with the Classpath Exception. The original notices and license are retained in `third_party/openjdk-jni`. These headers describe the standard JNI ABI; they are not a packaged JVM and do not establish Xbox compatibility.
+
 ## Planned third-party components
 
 These components are not yet vendored. Each needs a license review before inclusion.

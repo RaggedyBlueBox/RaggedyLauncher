@@ -26,6 +26,7 @@ add_library(raggedy_core
     src/auth/device_code.cpp
     src/download/queue.cpp
     src/runtime/launch_plan_builder.cpp
+    src/runtime/embedded_jvm.cpp
     src/runtime/session.cpp
     src/mods/mod_plan.cpp
     src/mods/safety.cpp
@@ -46,7 +47,13 @@ add_library(raggedy_core
     src/remote/session.cpp
 )
 
-target_include_directories(raggedy_core PUBLIC include)
+target_include_directories(raggedy_core PUBLIC include PRIVATE third_party/openjdk-jni)
+if(WIN32)
+    target_include_directories(raggedy_core PRIVATE third_party/openjdk-jni/windows)
+else()
+    target_include_directories(raggedy_core PRIVATE third_party/openjdk-jni/linux)
+    target_link_libraries(raggedy_core PRIVATE ${CMAKE_DL_LIBS})
+endif()
 target_link_libraries(raggedy_core PRIVATE raggedy_miniz)
 
 add_executable(test_core tests/core/test_core.cpp)
@@ -69,6 +76,9 @@ add_test(NAME mrpack_archive COMMAND test_mrpack_archive)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(raggedy_core PRIVATE src/host/linux/process_runner.cpp)
+    add_executable(test_embedded_jvm tests/core/test_embedded_jvm.cpp)
+    target_link_libraries(test_embedded_jvm PRIVATE raggedy_core)
+    add_test(NAME embedded_jvm COMMAND test_embedded_jvm)
     add_executable(test_linux_runner tests/core/test_linux_runner.cpp)
     target_link_libraries(test_linux_runner PRIVATE raggedy_core)
     add_test(NAME linux_runner COMMAND test_linux_runner)

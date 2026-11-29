@@ -72,7 +72,7 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Generated Files;..\..\..\include;..\..\..\third_party\miniz;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Generated Files;..\..\..\include;..\..\..\third_party\miniz;..\..\..\third_party\openjdk-jni;..\..\..\third_party\openjdk-jni\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;WIN32_LEAN_AND_MEAN;WINRT_LEAN_AND_MEAN;WINAPI_FAMILY=WINAPI_FAMILY_APP;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj /await /permissive- %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -91,7 +91,7 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <CompileAsWinRT>false</CompileAsWinRT>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Generated Files;..\..\..\include;..\..\..\third_party\miniz;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Generated Files;..\..\..\include;..\..\..\third_party\miniz;..\..\..\third_party\openjdk-jni;..\..\..\third_party\openjdk-jni\windows;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;WIN32_LEAN_AND_MEAN;WINRT_LEAN_AND_MEAN;WINAPI_FAMILY=WINAPI_FAMILY_APP;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj /await /permissive- %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -144,6 +144,7 @@
       <ObjectFileName>$(IntDir)remote_session.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\..\..\src\runtime\launch_plan_builder.cpp" />
+    <ClCompile Include="..\..\..\src\runtime\embedded_jvm.cpp" />
     <ClCompile Include="..\..\..\src\runtime\session.cpp">
       <ObjectFileName>$(IntDir)runtime_session.obj</ObjectFileName>
     </ClCompile>
