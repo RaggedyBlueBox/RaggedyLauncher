@@ -68,10 +68,13 @@ int main()
     assert(waiting.formatted_code == L"abcd1234efgh");
 
     raggedy::qr::Matrix matrix;
-    assert(raggedy::qr::verification_qr("https://microsoft.com/devicelogin", matrix));
+    assert(raggedy::qr::verification_qr("https://www.microsoft.com/link", "ABCD1234", matrix));
     assert(matrix.size >= 21 && matrix.modules.size() == static_cast<std::size_t>(matrix.size * matrix.size));
     assert(matrix.dark(0, 0) && !matrix.dark(-1, 0));
-    assert(!raggedy::qr::verification_qr("http://invalid.test", matrix));
+    const auto first_matrix = matrix.modules;
+    assert(raggedy::qr::verification_qr("https://www.microsoft.com/link", "WXYZ9876", matrix));
+    assert(matrix.modules != first_matrix);
+    assert(!raggedy::qr::verification_qr("http://invalid.test", "ABCD1234", matrix));
     assert(matrix.size == 0);
 
     assert(raggedy::graphics::supported_translation(

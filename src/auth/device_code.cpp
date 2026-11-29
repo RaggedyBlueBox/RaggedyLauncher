@@ -284,9 +284,7 @@ namespace raggedy::auth
             for (const core::JsonValue& item : items->array)
             {
                 const std::string name = lower_ascii(string_field(item, "name"));
-                const std::string kind = lower_ascii(string_field(item, "kind"));
-                if (name == "game" || name == "minecraft" || name == "minecraft_java"
-                    || kind == "minecraft" || kind.find("minecraft") != std::string::npos)
+                if (name == "game_minecraft" || name == "product_minecraft")
                 {
                     return true;
                 }
@@ -461,9 +459,9 @@ namespace raggedy::auth
 
         const core::JsonValue xbox_request = core::JsonValue::from_object({
             {"Properties", core::JsonValue::from_object({
-                {"AuthMethod", core::JsonValue::from_string("ProofOfPossession")},
-                {"SiteName", core::JsonValue::from_string("uri:http://xboxlive.com")},
-                {"Version", core::JsonValue::from_string("1.0")}
+                {"AuthMethod", core::JsonValue::from_string("RPS")},
+                {"SiteName", core::JsonValue::from_string("user.auth.xboxlive.com")},
+                {"RpsTicket", core::JsonValue::from_string("d=" + flow.tokens.microsoft_access_token)}
             })},
             {"RelyingParty", core::JsonValue::from_string("http://auth.xboxlive.com")},
             {"TokenType", core::JsonValue::from_string("JWT")}
@@ -489,15 +487,13 @@ namespace raggedy::auth
 
         const core::JsonValue xsts_request = core::JsonValue::from_object({
             {"Properties", core::JsonValue::from_object({
-                {"Sandbox", core::JsonValue::from_string("RETAIL")},
-                {"SiteName", core::JsonValue::from_string("uri:http://minecraft.net")},
-                {"Version", core::JsonValue::from_string("1")}
+                {"SandboxId", core::JsonValue::from_string("RETAIL")},
+                {"UserTokens", core::JsonValue::from_array({core::JsonValue::from_string(flow.tokens.xbox_token)})}
             })},
             {"RelyingParty", core::JsonValue::from_string("rp://api.minecraftservices.com/")},
             {"TokenType", core::JsonValue::from_string("JWT")}
         });
-        const std::string xbox_authorization = "XBL3.0 x=" + flow.tokens.xbox_user_hash + ";" + flow.tokens.xbox_token;
-        const platform::HttpResponse xsts_response = send_json(http, std::string{kXstsAuthorizeUrl}, xsts_request, {{"Authorization", xbox_authorization}});
+        const platform::HttpResponse xsts_response = send_json(http, std::string{kXstsAuthorizeUrl}, xsts_request, {{"x-xbl-contract-version", "1"}});
 
         core::JsonValue xsts_payload;
         if (!status_ok(xsts_response.status) || !parse_object(xsts_response, xsts_payload))

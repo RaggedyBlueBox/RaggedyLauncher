@@ -340,16 +340,17 @@ namespace winrt::RaggedyLauncher::implementation
         bool qr_ready = false;
         if (view.show_qr)
         {
-            if (displayed_qr_uri_ != session.challenge.verification_uri)
+            const auto qr_key = session.challenge.verification_uri + "\n" + session.challenge.user_code;
+            if (displayed_qr_uri_ != qr_key)
             {
                 raggedy::qr::Matrix matrix;
-                if (raggedy::qr::verification_qr(session.challenge.verification_uri, matrix))
+                if (raggedy::qr::verification_qr(session.challenge.verification_uri, session.challenge.user_code, matrix))
                 {
                     QrImage().Source(MakeQrBitmap(matrix));
-                    displayed_qr_uri_ = session.challenge.verification_uri;
+                    displayed_qr_uri_ = qr_key;
                 }
             }
-            qr_ready = displayed_qr_uri_ == session.challenge.verification_uri && !displayed_qr_uri_.empty();
+            qr_ready = displayed_qr_uri_ == qr_key && !displayed_qr_uri_.empty();
         }
         else displayed_qr_uri_.clear();
         QrCard().Visibility(qr_ready ? Visibility::Visible : Visibility::Collapsed);

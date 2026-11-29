@@ -14,7 +14,7 @@ namespace raggedy::qr
         bool dark(int x, int y) const;
     };
 
-    // Encodes the exact HTTPS verification URI returned by Microsoft. The user
-    // enters the separately displayed device code; no URL is fabricated.
-    bool verification_qr(std::string_view verification_uri, Matrix& out);
+    // For Microsoft's link endpoint, include the short user code as an OTC
+    // parameter. Keep the visible code available if the endpoint ignores it.
+    bool verification_qr(std::string_view verification_uri, std::string_view user_code, Matrix& out);
 }

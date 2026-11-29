@@ -345,7 +345,7 @@ int main()
         {200, bytes_from(R"({"Token":"xbl-token","DisplayClaims":{"xui":[{"uhs":"user-hash"}]}})"), {}},
         {200, bytes_from(R"({"Token":"xsts-token","DisplayClaims":{"xui":[{"xuid":"xuid-one"}]}})"), {}},
         {200, bytes_from(R"({"access_token":"mc-access"})"), {}},
-        {200, bytes_from(R"({"items":[{"name":"game","kind":"minecraft"}]})"), {}},
+        {200, bytes_from(R"({"items":[{"name":"game_minecraft"}]})"), {}},
         {200, bytes_from(R"({"id":"profile-id","name":"TestPlayer"})"), {}}
     };
     FakeClock auth_clock;
@@ -369,11 +369,34 @@ int main()
     assert(flow.tokens.xuid == "xuid-one");
     assert(flow.session.detail.empty());
     assert(auth_http.requests[0].method == "POST");
+    raggedy::core::JsonValue xbox_request;
+    const auto& xbox_body = auth_http.requests[3].body;
+    assert(raggedy::core::parse_json(std::string(reinterpret_cast<const char*>(xbox_body.data()), xbox_body.size()), xbox_request));
+    assert(xbox_request.get("Properties")->get("AuthMethod")->string == "RPS");
+    assert(xbox_request.get("Properties")->get("RpsTicket")->string == "d=ms-access");
+    raggedy::core::JsonValue xsts_request;
+    const auto& xsts_body = auth_http.requests[4].body;
+    assert(raggedy::core::parse_json(std::string(reinterpret_cast<const char*>(xsts_body.data()), xsts_body.size()), xsts_request));
+    assert(xsts_request.get("Properties")->get("SandboxId")->string == "RETAIL");
+    assert(xsts_request.get("Properties")->get("UserTokens")->at(0).string == "xbl-token");
     assert(auth_http.requests[6].headers.at("Authorization") == "Bearer mc-access");
     raggedy::auth::sign_out(flow);
     assert(!raggedy::auth::can_launch(flow));
     assert(flow.session.stage == raggedy::auth::Stage::cancelled);
     assert(flow.tokens.minecraft_access_token.empty());
+
+    FakeSequenceHttp bedrock_only_http;
+    bedrock_only_http.responses = {
+        {200, bytes_from(R"({"Token":"xbl-token","DisplayClaims":{"xui":[{"uhs":"user-hash"}]}})"), {}},
+        {200, bytes_from(R"({"Token":"xsts-token","DisplayClaims":{"xui":[{"xuid":"xuid-one"}]}})"), {}},
+        {200, bytes_from(R"({"access_token":"mc-access"})"), {}},
+        {200, bytes_from(R"({"items":[{"name":"game_minecraft_bedrock"}]})"), {}}
+    };
+    raggedy::auth::DeviceCodeFlow bedrock_only_flow;
+    bedrock_only_flow.tokens.microsoft_access_token = "ms-access";
+    bedrock_only_flow.session.stage = raggedy::auth::Stage::verifying;
+    assert(!raggedy::auth::verify_entitlement(bedrock_only_http, bedrock_only_flow, auth_error));
+    assert(!raggedy::auth::can_launch(bedrock_only_flow));
 
     FakeSequenceHttp denied_http;
     denied_http.responses = {
@@ -428,7 +451,7 @@ int main()
         {200, bytes_from(R"({"Token":"xbl-token","DisplayClaims":{"xui":[{"uhs":"user-hash"}]}})"), {}},
         {200, bytes_from(R"({"Token":"xsts-token","DisplayClaims":{"xui":[{"xuid":"xuid-one"}]}})"), {}},
         {200, bytes_from(R"({"access_token":"mc-access"})"), {}},
-        {200, bytes_from(R"({"items":[{"name":"game","kind":"minecraft"}]})"), {}},
+        {200, bytes_from(R"({"items":[{"name":"game_minecraft"}]})"), {}},
         {200, bytes_from(R"({"id":"profile-id","name":"TestPlayer"})"), {}},
         {200, bytes_from("payload"), {}}
     };
