@@ -411,6 +411,12 @@ int main()
     std::string mrpack_test_error;
     assert(raggedy::mods::parse_mrpack_index(pack_index, parsed_pack, mrpack_test_error));
     assert(parsed_pack.client_files.size() == 1 && parsed_pack.fabric_loader_version == "0.20.1");
+    std::vector<raggedy::download::DownloadRequest> pack_downloads;
+    assert(raggedy::mods::make_mrpack_downloads(parsed_pack, "profiles/simply-legacy/game", false, pack_downloads, mrpack_test_error));
+    assert(pack_downloads.size() == 1 && pack_downloads[0].destination == "profiles/simply-legacy/game/mods/Some Mod (1).jar");
+    assert(pack_downloads[0].expected_sha512 == std::string(128, 'b'));
+    assert(!raggedy::mods::make_mrpack_downloads(parsed_pack, "../escape", false, pack_downloads, mrpack_test_error));
+    assert(pack_downloads.empty());
     pack_index.object["files"].array[0].object["path"] = raggedy::core::JsonValue::from_string("../escape");
     assert(!raggedy::mods::parse_mrpack_index(pack_index, parsed_pack, mrpack_test_error));
     assert(parsed_pack.client_files.empty());

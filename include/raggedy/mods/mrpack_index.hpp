@@ -1,6 +1,7 @@
 #pragma once
 
 #include "raggedy/core/json.hpp"
+#include "raggedy/download/queue.hpp"
 
 #include <string>
 #include <string_view>
@@ -27,4 +28,7 @@ namespace raggedy::mods
 
     bool valid_mrpack_path(std::string_view path);
     bool parse_mrpack_index(const core::JsonValue& json, MrpackIndex& out, std::string& error);
+    bool make_mrpack_downloads(const MrpackIndex& index, std::string_view profile_root,
+                               bool include_optional, std::vector<download::DownloadRequest>& out,
+                               std::string& error);
 }

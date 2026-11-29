@@ -113,4 +113,32 @@ namespace raggedy::mods
         out = std::move(result);
         return true;
     }
+
+    bool make_mrpack_downloads(const MrpackIndex& index, std::string_view profile_root,
+                               bool include_optional, std::vector<download::DownloadRequest>& out,
+                               std::string& error)
+    {
+        out.clear();
+        error.clear();
+        if (!valid_mrpack_path(profile_root))
+        {
+            error = "Invalid profile directory.";
+            return false;
+        }
+        std::vector<download::DownloadRequest> result;
+        std::set<std::string> paths;
+        for (const auto& file : index.client_files)
+        {
+            if (file.optional && !include_optional) continue;
+            if (!valid_mrpack_path(file.path) || !paths.insert(lower(file.path)).second
+                || !is_hash(file.sha512, 128) || !https_url(file.url))
+            {
+                error = "Invalid modpack download.";
+                return false;
+            }
+            result.push_back({file.url, std::string(profile_root) + "/" + file.path, {}, file.sha512});
+        }
+        out = std::move(result);
+        return true;
+    }
 }
