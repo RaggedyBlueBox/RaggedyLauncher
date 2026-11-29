@@ -14,6 +14,7 @@
 #include "raggedy/remote/session.hpp"
 #include "raggedy/runtime/launch_plan_builder.hpp"
 #include "raggedy/mods/modrinth_pack.hpp"
+#include "raggedy/mods/mrpack_index.hpp"
 #include "raggedy/runtime/session.hpp"
 #include "raggedy/storage/profile_store.hpp"
 #include "raggedy/storage/settings.hpp"
@@ -399,6 +400,20 @@ int main()
     assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.2", "fabric", release, release_error));
     assert(release.id.empty());
     assert(!raggedy::mods::select_modrinth_pack_release(versions, "26.3", "quilt", release, release_error));
+
+    assert(raggedy::mods::valid_mrpack_path("mods/Some Mod (1).jar"));
+    assert(!raggedy::mods::valid_mrpack_path("mods/../escape.jar"));
+    assert(!raggedy::mods::valid_mrpack_path("mods/CON.txt"));
+    raggedy::core::JsonValue pack_index;
+    const std::string mrpack_test_json = R"({"formatVersion":1,"game":"minecraft","name":"Test","versionId":"v1","dependencies":{"minecraft":"26.3","fabric-loader":"0.20.1"},"files":[{"path":"mods/Some Mod (1).jar","hashes":{"sha1":")" + std::string(40, 'a') + R"(","sha512":")" + std::string(128, 'b') + R"("},"downloads":["https://cdn.modrinth.com/mod.jar"]}]})";
+    assert(raggedy::core::parse_json(mrpack_test_json, pack_index));
+    raggedy::mods::MrpackIndex parsed_pack;
+    std::string mrpack_test_error;
+    assert(raggedy::mods::parse_mrpack_index(pack_index, parsed_pack, mrpack_test_error));
+    assert(parsed_pack.client_files.size() == 1 && parsed_pack.fabric_loader_version == "0.20.1");
+    pack_index.object["files"].array[0].object["path"] = raggedy::core::JsonValue::from_string("../escape");
+    assert(!raggedy::mods::parse_mrpack_index(pack_index, parsed_pack, mrpack_test_error));
+    assert(parsed_pack.client_files.empty());
 
     FakeSequenceHttp launcher_http;
     launcher_http.responses = {

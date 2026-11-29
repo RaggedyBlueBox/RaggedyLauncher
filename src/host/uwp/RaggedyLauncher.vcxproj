@@ -132,6 +132,7 @@
     <ClCompile Include="..\..\..\src\mods\mod_plan.cpp" />
     <ClCompile Include="..\..\..\src\mods\mod_source.cpp" />
     <ClCompile Include="..\..\..\src\mods\modrinth_pack.cpp" />
+    <ClCompile Include="..\..\..\src\mods\mrpack_index.cpp" />
     <ClCompile Include="..\..\..\src\mods\safety.cpp" />
     <ClCompile Include="..\..\..\src\performance\options.cpp" />
     <ClCompile Include="..\..\..\src\remote\session.cpp">
