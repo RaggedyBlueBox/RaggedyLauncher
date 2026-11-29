@@ -112,6 +112,10 @@ namespace
         {
             return hash;
         }
+        std::string sha512_hex(const std::vector<std::byte>&) override
+        {
+            return std::string(128, 'a');
+        }
     };
 
     class FakeRunner : public raggedy::platform::IProcessRunner
@@ -238,6 +242,11 @@ int main()
     queue.enqueue({"https://example.invalid/bad", "bad.txt", "wrong-hash"});
     assert(!queue.run_one());
     assert(queue.tasks()[1].status == raggedy::download::DownloadStatus::failed);
+    queue.enqueue({"https://example.invalid/pack", "pack.mrpack", "", std::string(128, 'A')});
+    assert(queue.run_one());
+    queue.enqueue({"https://example.invalid/badpack", "bad.mrpack", "", std::string(128, 'b')});
+    assert(!queue.run_one());
+    assert(queue.tasks().back().status == raggedy::download::DownloadStatus::failed);
 
     raggedy::runtime::PlanInput plan_input;
     plan_input.java_executable = "java";

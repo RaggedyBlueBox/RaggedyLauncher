@@ -47,6 +47,7 @@ namespace raggedy::platform
     public:
         virtual ~ICrypto() = default;
         virtual std::string sha256_hex(const std::vector<std::byte>& bytes) = 0;
+        virtual std::string sha512_hex(const std::vector<std::byte>& bytes) = 0;
     };
 
     class IProcessRunner

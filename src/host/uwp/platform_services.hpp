@@ -35,6 +35,7 @@ namespace winrt::RaggedyLauncher::implementation
     {
     public:
         std::string sha256_hex(const std::vector<std::byte>& bytes) override;
+        std::string sha512_hex(const std::vector<std::byte>& bytes) override;
     };
 
     class BridgeProcessRunner final : public raggedy::platform::IProcessRunner

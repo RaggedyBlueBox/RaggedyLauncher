@@ -250,6 +250,13 @@ namespace winrt::RaggedyLauncher::implementation
         return to_string(CryptographicBuffer::EncodeToHexString(hash));
     }
 
+    std::string WindowsCrypto::sha512_hex(const std::vector<std::byte>& bytes)
+    {
+        HashAlgorithmProvider provider = HashAlgorithmProvider::OpenAlgorithm(L"SHA512");
+        const IBuffer hash = provider.HashData(buffer_from(bytes));
+        return to_string(CryptographicBuffer::EncodeToHexString(hash));
+    }
+
     BridgeProcessRunner::BridgeProcessRunner() = default;
 
     BridgeProcessRunner::BridgeProcessRunner(std::string bridge_url)

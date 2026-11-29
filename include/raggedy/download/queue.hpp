@@ -22,6 +22,7 @@ namespace raggedy::download
         std::string url;
         std::string destination;
         std::string expected_sha256;
+        std::string expected_sha512;
     };
 
     struct DownloadTask

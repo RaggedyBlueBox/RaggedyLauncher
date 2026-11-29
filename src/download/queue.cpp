@@ -81,6 +81,16 @@ namespace raggedy::download
                     return false;
                 }
             }
+            if (!task.request.expected_sha512.empty())
+            {
+                const std::string actual = lower_ascii(crypto_.sha512_hex(response.body));
+                if (actual != lower_ascii(task.request.expected_sha512))
+                {
+                    task.status = DownloadStatus::failed;
+                    task.error = "SHA-512 checksum mismatch for " + task.request.destination;
+                    return false;
+                }
+            }
 
             const std::string directory = parent_path(task.request.destination);
             if (!directory.empty() && !files_.create_directories(directory))
