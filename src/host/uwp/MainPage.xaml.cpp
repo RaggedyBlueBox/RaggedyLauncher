@@ -226,6 +226,10 @@ namespace winrt::RaggedyLauncher::implementation
         });
 
         Refresh();
+        if (RetryButton().Visibility() == Visibility::Visible)
+        {
+            RetryButton().Focus(FocusState::Programmatic);
+        }
     }
 
     void MainPage::Refresh()

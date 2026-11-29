@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="#0B1020">
     <Grid>
-        <Border x:Name="SignInPanel" Padding="48,32">
+        <Border x:Name="SignInPanel" Padding="28,18">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -16,7 +16,7 @@
                     <ColumnDefinition Width="0.95*"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="14" Margin="0,0,0,24">
+                <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="14" Margin="0,0,0,12">
                     <Border Width="44" Height="44" CornerRadius="12" Background="#3E85FF">
                         <Image Source="ms-appx:///Assets/Square44x44Logo.png" Stretch="Uniform"/>
                     </Border>
@@ -26,55 +26,55 @@
                     </StackPanel>
                 </StackPanel>
 
-                <Border Grid.Row="1" Grid.Column="0" CornerRadius="22" Background="#141B36" BorderBrush="#1B2444" BorderThickness="2" Padding="34" Margin="0,0,18,0">
-                    <StackPanel Spacing="18" VerticalAlignment="Center">
+                <Border Grid.Row="1" Grid.Column="0" CornerRadius="22" Background="#141B36" BorderBrush="#1B2444" BorderThickness="2" Padding="20" Margin="0,0,18,0">
+                    <StackPanel Spacing="10" VerticalAlignment="Center">
                         <TextBlock x:Name="TitleText" Text="Raggedy Launcher" FontSize="14" Foreground="#4FE2C1" CharacterSpacing="2"/>
-                        <TextBlock x:Name="HeadingText" Text="Sign in with Microsoft" FontSize="40" FontWeight="SemiBold" Foreground="#F2F6FF" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="InstructionsText" Text="Open the link on your phone or computer, then enter this code." FontSize="18" Foreground="#A8B6D8" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="HeadingText" Text="Sign in with Microsoft" FontSize="28" FontWeight="SemiBold" Foreground="#F2F6FF" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="InstructionsText" Text="Open the link on your phone or computer, then enter this code." FontSize="14" Foreground="#A8B6D8" TextWrapping="Wrap"/>
 
                         <Border CornerRadius="16" Background="#1B2444" Padding="20,14" HorizontalAlignment="Left" BorderBrush="#3E85FF" BorderThickness="2">
-                            <TextBlock x:Name="CodeText" Text="---- ----" FontSize="34" FontWeight="SemiBold" Foreground="#F2F6FF" CharacterSpacing="4"/>
+                            <TextBlock x:Name="CodeText" Text="---- ----" FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FF" CharacterSpacing="4"/>
                         </Border>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row="1" Grid.Column="1" CornerRadius="22" Background="#1B2444" Padding="34" Margin="18,0,0,0">
-                    <StackPanel Spacing="20" VerticalAlignment="Center">
-                        <TextBlock Text="How to sign in" FontSize="26" FontWeight="SemiBold" Foreground="#F2F6FF"/>
+                <Border Grid.Row="1" Grid.Column="1" CornerRadius="22" Background="#1B2444" Padding="20" Margin="18,0,0,0">
+                    <StackPanel Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="How to sign in" FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FF"/>
 
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <Border Width="34" Height="34" CornerRadius="17" Background="#4FE2C1">
                                 <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#0B1020"/>
                             </Border>
-                            <TextBlock Text="Open the link on another device." FontSize="18" Foreground="#F2F6FF" TextWrapping="Wrap"/>
+                            <TextBlock Text="Open the link on another device." FontSize="14" Foreground="#F2F6FF" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <Border Width="34" Height="34" CornerRadius="17" Background="#3E85FF">
                                 <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#0B1020"/>
                             </Border>
-                            <TextBlock Text="Enter the code shown on the left." FontSize="18" Foreground="#F2F6FF" TextWrapping="Wrap"/>
+                            <TextBlock Text="Enter the code shown on the left." FontSize="14" Foreground="#F2F6FF" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <Border Width="34" Height="34" CornerRadius="17" Background="#FFCD52">
                                 <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#0B1020"/>
                             </Border>
-                            <TextBlock Text="Approve sign-in, then wait for ownership verification." FontSize="18" Foreground="#F2F6FF" TextWrapping="Wrap"/>
+                            <TextBlock MaxWidth="230" Text="Approve sign-in, then wait for ownership verification." FontSize="14" Foreground="#F2F6FF" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <Border CornerRadius="14" Background="#141B36" Padding="18" BorderBrush="#4FE2C1" BorderThickness="2">
-                            <TextBlock x:Name="LinkText" Text="microsoft.com/link" FontSize="18" Foreground="#4FE2C1" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LinkText" Text="microsoft.com/link" FontSize="14" Foreground="#4FE2C1" TextWrapping="Wrap"/>
                         </Border>
 
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <ProgressRing x:Name="SignInProgress" Width="28" Height="28" IsActive="False" Foreground="#4FE2C1"/>
-                            <TextBlock x:Name="StatusText" Text="Ready when you are." FontSize="18" Foreground="#F2F6FF" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="StatusText" MaxWidth="230" Text="Ready when you are." FontSize="14" Foreground="#F2F6FF" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,12,0,0">
                     <Button x:Name="BackButton" Content="Back" MinWidth="130" Height="48"/>
                     <Button x:Name="RetryButton" Content="Try again" MinWidth="150" Height="48" Background="#3E85FF" Foreground="#F2F6FF"/>
                     <Button x:Name="CopyButton" Content="Copy code" MinWidth="150" Height="48" Background="#4FE2C1" Foreground="#0B1020"/>
