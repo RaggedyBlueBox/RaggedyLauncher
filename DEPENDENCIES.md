@@ -17,6 +17,10 @@ This project has no vendored third-party runtime dependencies in the portable co
 
 - **OpenJDK 25 JNI headers**, upstream commit `37d0de491651db00b2e5fe90918db7047ee97c8e` from https://github.com/openjdk/jdk25u, GPL-2.0-only with the Classpath Exception. The original notices and license are retained in `third_party/openjdk-jni`. These headers describe the standard JNI ABI; they are not a packaged JVM and do not establish Xbox compatibility.
 
+## Linux cryptography
+
+- **OpenSSL libcrypto**, discovered from the build environment, Apache-2.0 for OpenSSL 3.x. Used for SHA-256 and SHA-512 verification; distribution packages must supply its license and a compatible library. No OpenSSL source is vendored here.
+
 ## Planned third-party components
 
 These components are not yet vendored. Each needs a license review before inclusion.
