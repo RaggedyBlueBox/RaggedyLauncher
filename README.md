@@ -40,12 +40,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Without CMake:
-
-```sh
-clang++ -std=c++20 -Iinclude tests/core/test_full.cpp $(find src -name '*.cpp' -not -path 'src/host/*' -print) -o test_full
-./test_full
-```
+The CMake build includes the vendored ZIP reader and runs the portable tests.
 
 ## Rules
 
