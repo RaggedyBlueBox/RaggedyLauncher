@@ -23,7 +23,7 @@ This project has no vendored third-party runtime dependencies in the portable co
 
 ## QR encoding
 
-- **QR Code generator library**, Project Nayuki, upstream commit `9a217d443937f60cc56c1458c39a211d7f2d3af5`, MIT license, from https://github.com/nayuki/QR-Code-generator. Its original license notice is retained in both vendored source files in `third_party/qrcodegen`. Used to encode Microsoft’s verification URL. The OAuth device code and tokens are never included.
+- **QR Code generator library**, Project Nayuki, upstream commit `9a217d443937f60cc56c1458c39a211d7f2d3af5`, MIT license, from https://github.com/nayuki/QR-Code-generator. Its original license notice is retained in both vendored source files in `third_party/qrcodegen`. Used to encode Microsoft’s verification URL and short user code. The OAuth device code and tokens are never included.
 
 ## Planned third-party components
 

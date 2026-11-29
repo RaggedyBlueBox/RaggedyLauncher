@@ -43,7 +43,7 @@ namespace raggedy::ui
         DeviceCodeView view;
         view.title = L"Raggedy Launcher";
         view.heading = L"Sign in with Microsoft";
-        view.instructions = L"Scan the QR code or open the link, then enter the code exactly as shown.";
+        view.instructions = L"Scan the QR code. If it fails, open the link and enter the code shown.";
         view.formatted_code = widen(auth::format_user_code(session.challenge.user_code));
         view.link_label = session.challenge.verification_uri.empty()
             ? L"microsoft.com/link"
