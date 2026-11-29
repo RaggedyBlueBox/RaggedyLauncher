@@ -190,6 +190,7 @@ int main()
     assert(reparsed.get("a")->size() == 3);
 
     auto settings = raggedy::storage::default_settings();
+    assert(settings.microsoft_client_id == raggedy::storage::default_microsoft_client_id);
     settings.selected_profile_id = "simply-legacy";
     settings.microsoft_client_id = "65f4d123-aaaa-bbbb-cccc-3333cccc4444";
     settings.process_bridge_url = "http://127.0.0.1:4137/launch";

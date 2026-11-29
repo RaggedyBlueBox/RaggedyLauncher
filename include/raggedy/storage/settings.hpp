@@ -6,11 +6,14 @@
 
 namespace raggedy::storage
 {
+    // Public identifier for Raggedy Launcher's own Microsoft app registration.
+    // Minecraft services approval is managed separately by Microsoft/Mojang.
+    inline constexpr char default_microsoft_client_id[] = "75f78138-8e2c-4ab2-8a19-bda1a8e2a03e";
     struct Settings
     {
         int schema_version = 1;
         std::string theme = "night-sky";
-        std::string microsoft_client_id;
+        std::string microsoft_client_id = default_microsoft_client_id;
         std::string process_bridge_url;
         std::string selected_profile_id;
         bool telemetry_enabled = false;
