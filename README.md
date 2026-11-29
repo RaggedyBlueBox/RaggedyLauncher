@@ -20,11 +20,11 @@ Independent implementation phase:
 - Mod source result parsing, filtering, sanitization, and `.mrpack` import/export validation.
 - Performance options with explicit overwrite, conflict reporting, managed-file tracking, and restore paths.
 - Target manifests with SHA-256 hashes drive downloads and launch arguments; no URLs or hashes are fabricated by the launcher.
-- Game launch uses a configured loopback process bridge with an explicit request and response schema.
+- Game launch supports an experimental in-process JNI host or a configured loopback process bridge. A compatible Xbox JVM and graphics backend are not yet packaged.
 - Portable graphics layer that validates window, context, resource, capability, and OpenGL/Vulkan-to-Direct3D translation plans; native backends remain host work.
 - Core tests and CI for the portable code.
 
-An approved Microsoft application ID, target manifests, and a loopback process bridge are required for a live Minecraft session. Diagnostics and telemetry stay off unless enabled by the user.
+An approved Microsoft application ID, target manifests, a compatible Java runtime, graphics integration, and additional launcher work are required for a live Minecraft session. Diagnostics and telemetry stay off unless enabled by the user.
 
 ## Platform status
 

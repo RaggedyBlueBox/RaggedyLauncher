@@ -9,6 +9,11 @@
 int main()
 {
     raggedy::runtime::PlanInput input;
+    raggedy::runtime::PlanInput parsed;
+    std::string parse_error;
+    assert(raggedy::runtime::parse_java_command({"java", "-Xmx1G", "-cp", "a.jar:b.jar", "example.Main", "--version", "26.3"}, parsed, parse_error));
+    assert(parsed.class_path.size() == 2 && parsed.main_class == "example.Main" && parsed.game_args.size() == 2);
+    assert(!raggedy::runtime::parse_java_command({"java", "-cp", "a.jar", "bad/Main"}, parsed, parse_error));
     input.main_class = "TestMain";
     input.class_path = {"."};
     std::string error;

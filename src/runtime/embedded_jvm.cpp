@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -63,6 +64,55 @@ namespace raggedy::runtime
             }
             return segment;
         }
+    }
+
+    bool parse_java_command(const std::vector<std::string>& arguments, PlanInput& out, std::string& error)
+    {
+        out = {};
+        error.clear();
+        if (arguments.size() < 4 || arguments.front().empty())
+        {
+            error = "The Java launch command is incomplete.";
+            return false;
+        }
+        PlanInput result;
+        result.java_executable = arguments.front();
+        std::size_t i = 1;
+        while (i < arguments.size() && arguments[i] != "-cp" && arguments[i] != "-classpath" && arguments[i] != "--class-path")
+        {
+            if (arguments[i].empty() || arguments[i][0] != '-')
+            {
+                error = "A Java VM option is invalid.";
+                return false;
+            }
+            result.jvm_args.push_back(arguments[i++]);
+        }
+        if (i + 2 >= arguments.size())
+        {
+            error = "The Java class path or main class is missing.";
+            return false;
+        }
+        const auto& class_path = arguments[++i];
+#ifdef _WIN32
+        constexpr char separator = ';';
+#else
+        constexpr char separator = ':';
+#endif
+        std::size_t start = 0;
+        while (start <= class_path.size())
+        {
+            const auto end = class_path.find(separator, start);
+            auto path = class_path.substr(start, end == std::string::npos ? end : end - start);
+            if (path.empty()) { error = "The Java class path is invalid."; return false; }
+            result.class_path.push_back(std::move(path));
+            if (end == std::string::npos) break;
+            start = end + 1;
+        }
+        result.main_class = arguments[++i];
+        if (!valid_class_name(result.main_class)) { error = "The Java main class is invalid."; return false; }
+        result.game_args.assign(arguments.begin() + static_cast<std::ptrdiff_t>(i + 1), arguments.end());
+        out = std::move(result);
+        return true;
     }
 
     bool run_embedded_jvm(const std::string& jvm_library, const PlanInput& input, std::string& error)

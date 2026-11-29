@@ -8,7 +8,7 @@ The UWP host is an original C++/WinRT implementation. It is kept separate from t
 - Windows SDK 10.0.19041.0 or newer.
 - Your own signing identity for the package manifest.
 - A Microsoft application ID approved for Minecraft services.
-- A loopback process bridge for starting Java.
+- A compatible packaged JVM and graphics/windowing support, or a configured loopback process bridge.
 
 ## Microsoft app setup
 
@@ -27,7 +27,7 @@ Follow the steps in `docs/AUTH-STRATEGY.md`. Use **Personal Microsoft accounts o
 ## Settings fields
 
 - `microsoft_client_id`: the approved public application ID.
-- `process_bridge_url`: a loopback URL such as `http://127.0.0.1:4137/launch`.
+- `process_bridge_url`: optional IPv4 loopback URL such as `http://127.0.0.1:4137/launch`. When empty, the experimental host looks for a packaged `runtime/jvm.dll`; no compatible JVM is currently supplied.
 - `telemetry_enabled`: stays `false` unless the user opts in.
 - `remote_files_enabled`: stays `false` unless the user opts in.
 

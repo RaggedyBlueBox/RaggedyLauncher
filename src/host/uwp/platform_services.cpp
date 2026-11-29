@@ -3,6 +3,7 @@
 
 #include "raggedy/core/json.hpp"
 #include "raggedy/diagnostics/report.hpp"
+#include "raggedy/runtime/embedded_jvm.hpp"
 
 #include <winrt/Windows.Security.Cryptography.Core.h>
 #include <winrt/Windows.Storage.h>
@@ -273,8 +274,9 @@ namespace winrt::RaggedyLauncher::implementation
     {
         if (bridge_url_.empty())
         {
-            output = "A process bridge URL is required to launch the game.";
-            return 1;
+            raggedy::runtime::PlanInput input;
+            if (!raggedy::runtime::parse_java_command(arguments, input, output)) return 1;
+            return raggedy::runtime::run_embedded_jvm("runtime/jvm.dll", input, output) ? 0 : 1;
         }
 
         std::vector<raggedy::core::JsonValue> encoded;
