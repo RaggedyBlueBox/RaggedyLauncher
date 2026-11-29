@@ -105,6 +105,15 @@ namespace winrt::RaggedyLauncher::implementation
             BeginSignInAsync();
         });
 
+        Loaded([this](auto const&, auto const&)
+        {
+            if (launcher_ && !launcher_->settings().microsoft_client_id.empty() &&
+                launcher_->auth_flow().session.stage == raggedy::auth::Stage::idle)
+            {
+                BeginSignInAsync();
+            }
+        });
+
         SaveClientIdButton().Click([this](auto const&, auto const&)
         {
             SaveClientIdAsync();
@@ -271,7 +280,7 @@ namespace winrt::RaggedyLauncher::implementation
         }
         settings_ = launcher_->settings();
         Refresh();
-        RetryButton().Focus(FocusState::Programmatic);
+        BeginSignInAsync();
     }
 
     winrt::fire_and_forget MainPage::BeginSignInAsync()
